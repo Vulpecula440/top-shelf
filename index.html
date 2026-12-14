@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Top Shelf</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Top Shelf">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Nunito:wght@800&display=swap">
+<style>
+:root{--b1:#0b1fa8;--b2:#2441e8;--m:#a9b8ff;--w:#f2f2f2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:'Courier New',Courier,monospace;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden}
+body.scan::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+h1{margin:0;font-size:24px;letter-spacing:3px;text-transform:uppercase}
+.m{color:var(--m);font-size:12px}.lb{font-size:12px;color:var(--m);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+button{font-family:inherit;color:#fff;cursor:pointer}
+button:active{transform:translateY(1px);background:#000!important;box-shadow:inset 0 0 0 2px var(--m),inset 0 4px 10px #000;color:var(--m)!important}
+.pr:active{filter:brightness(.8)}
+.in{height:44px;width:100%;border:2px solid var(--b2);background:var(--b1);color:#fff;padding:0 12px;font:15px 'Courier New',monospace;border-radius:0}
+.c{height:36px;padding:0 14px;border:2px solid var(--b2);background:var(--b1);font:700 13px 'Courier New',monospace;text-transform:uppercase;border-radius:0}
+.on{background:var(--w);color:#000;border-color:var(--w)}
+.bt{height:50px;width:100%;border:2px solid var(--b2);background:var(--b1);font:700 15px 'Courier New',monospace;text-transform:uppercase;letter-spacing:1px;border-radius:0}
+.pr{background:var(--w);color:#000;border-color:var(--w)}
+.r{display:flex;gap:8px;align-items:center}.col{display:flex;flex-direction:column;gap:6px}
+.row,.sm{display:flex;gap:12px;background:var(--b1);border:2px solid var(--b2);padding:8px 10px;align-items:center;justify-content:space-between;font-size:14px}
+.row{justify-content:flex-start}
+.th{width:44px;height:66px;background:var(--b1);flex:none;overflow:hidden;border-left:6px solid rgba(0,0,0,.4)}.th.big{width:90px;height:135px}
+.th img,.w img{width:100%;height:100%;object-fit:cover;display:block}
+#menu{position:fixed;inset:0 auto 0 0;width:276px;background:#06103f;box-shadow:inset -16px 0 28px rgba(0,0,0,.9),inset 0 0 0 2px var(--b2);padding:calc(28px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;gap:8px}
+.mi{height:48px;display:flex;align-items:center;padding:0 14px;border:2px solid transparent;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:1px}
+.mi.on{background:#000;border-color:var(--b2);box-shadow:inset 0 0 14px #000;color:#fff}.dim{color:#6f7bb8}.rule{height:2px;background:var(--b2);margin:14px 0}
+#app{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;gap:14px;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));transition:transform .35s ease;box-shadow:-14px 0 24px #000}
+body.open #app{transform:translateX(270px)}
+#shade{display:none;position:absolute;inset:0;z-index:5}body.open #shade{display:block}
+.ic{width:34px;height:34px;border:2px solid var(--b2);background:var(--b1);position:relative;padding:0;flex:none}
+.ic i{position:absolute;left:7px;top:7px;width:16px;height:16px;background:#fff;transition:clip-path .3s}
+.ic .a{clip-path:polygon(0 0,100% 50%,100% 50%,0 50%)}.ic .z{clip-path:polygon(0 50%,100% 50%,100% 50%,0 100%)}
+.ic.x .a{clip-path:polygon(0 15%,100% 15%,100% 40%,0 40%)}.ic.x .z{clip-path:polygon(0 60%,100% 60%,100% 85%,0 85%)}
+#off{display:none;justify-content:center;font-size:12px;padding:6px}body.off #off{display:flex}
+#grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;align-content:start;padding:14px 6px}
+.cv{position:relative;z-index:0}
+.w{position:relative;aspect-ratio:110/196;overflow:hidden;border-left:8px solid rgba(0,0,0,.4);display:flex;align-items:flex-end;padding:8px;font-size:40px;font-weight:700;color:rgba(255,255,255,.35)}
+.sp{position:absolute;top:0;bottom:0;right:0;width:22px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:400 11px Michroma,'Arial Black',sans-serif;letter-spacing:2px;z-index:2}
+.sp.v{background:var(--w);color:#000}.sp.d{background:#000;color:#fff;border-left:2px solid var(--w)}.sp.b{background:#3355ff;color:#fff;font:800 12px Nunito,sans-serif;letter-spacing:1px}.sp.e{background:#000;color:#6f86ff;border-left:2px solid #6f86ff}
+.t{margin-top:6px;font-size:13px;font-weight:700;line-height:1.2}
+.b{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;background:var(--w);color:#000;margin-right:4px}
+@keyframes scan{0%{background-position:0 100%;opacity:0}15%{opacity:1}85%{opacity:1}100%{background-position:0 0;opacity:0}}
+@keyframes tw{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.n::before{content:"";position:absolute;z-index:-1;inset:-10px;filter:blur(3px);background:linear-gradient(180deg,rgba(0,0,0,0) 33%,rgba(120,170,255,.55) 47%,#fff 50%,rgba(120,170,255,.55) 53%,rgba(0,0,0,0) 67%);background-size:100% 300%;animation:scan 2.6s ease-in-out infinite alternate}
+.n::after{content:"";position:absolute;z-index:-1;inset:-16px;background-image:linear-gradient(90deg,transparent,#fff 50%,transparent),linear-gradient(180deg,transparent,#fff 50%,transparent),linear-gradient(90deg,transparent,#fff 50%,transparent),linear-gradient(180deg,transparent,#fff 50%,transparent),linear-gradient(90deg,transparent,#fff 50%,transparent),linear-gradient(180deg,transparent,#fff 50%,transparent),linear-gradient(90deg,transparent,#fff 50%,transparent),linear-gradient(180deg,transparent,#fff 50%,transparent),linear-gradient(90deg,transparent,#fff 50%,transparent),linear-gradient(180deg,transparent,#fff 50%,transparent),linear-gradient(90deg,transparent,#fff 50%,transparent),linear-gradient(180deg,transparent,#fff 50%,transparent),linear-gradient(90deg,transparent,#fff 50%,transparent),linear-gradient(180deg,transparent,#fff 50%,transparent),linear-gradient(90deg,transparent,#fff 50%,transparent),linear-gradient(180deg,transparent,#fff 50%,transparent),linear-gradient(90deg,transparent,#fff 50%,transparent),linear-gradient(180deg,transparent,#fff 50%,transparent);background-size:12px 2px,2px 12px,9px 2px,2px 9px,12px 2px,2px 12px,12px 2px,2px 12px,9px 2px,2px 9px,12px 2px,2px 12px,10px 2px,2px 10px,8px 2px,2px 8px,10px 2px,2px 10px;background-position:calc(6px - 6px) calc(34px - 1px),calc(6px - 1px) calc(34px - 6px),calc(12px - 4px) calc(30% - 1px),calc(12px - 1px) calc(30% - 4px),calc(6px - 6px) calc(70% - 1px),calc(6px - 1px) calc(70% - 6px),calc(calc(100% - 7px) - 6px) calc(20% - 1px),calc(calc(100% - 7px) - 1px) calc(20% - 6px),calc(calc(100% - 12px) - 4px) calc(55% - 1px),calc(calc(100% - 12px) - 1px) calc(55% - 4px),calc(calc(100% - 6px) - 6px) calc(calc(100% - 20px) - 1px),calc(calc(100% - 6px) - 1px) calc(calc(100% - 20px) - 6px),calc(45% - 5px) calc(6px - 1px),calc(45% - 1px) calc(6px - 5px),calc(75% - 4px) calc(10px - 1px),calc(75% - 1px) calc(10px - 4px),calc(30% - 5px) calc(calc(100% - 6px) - 1px),calc(30% - 1px) calc(calc(100% - 6px) - 5px);background-repeat:no-repeat;animation:tw 1.4s ease-in-out infinite}
+.nomo .n::before,.nomo .n::after{animation:none;opacity:0}.nomo #app{transition:none}
+@media (prefers-reduced-motion:reduce){.n::before,.n::after{animation:none;opacity:0}#app{transition:none}}
+#sheet{position:fixed;inset:0;background:#000;z-index:20;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 20px 40px;display:flex;flex-direction:column;gap:14px}#sheet[hidden]{display:none}
+.hd{display:flex;gap:12px;align-items:center}.bk{height:34px;width:34px;border:2px solid var(--b2);background:var(--b1);font-size:14px;border-radius:0}
+#note{position:fixed;left:20px;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));background:var(--w);color:#000;padding:10px;z-index:30;font-size:13px}#note[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="menu"><div class="lb">Library</div><div class="mi on">▶ Movies</div><div class="mi dim">Series (soon)</div><div class="mi dim">Games (soon)</div><div class="mi dim">Music (soon)</div><div class="rule"></div><div class="lb">Manage</div><div class="mi" data-a="settings">Settings</div><div class="mi" data-a="sync">Sync now</div><div class="mi" data-a="credits">Credits</div></div>
+<div id="app">
+<div id="shade" data-a="menu"></div>
+<div class="r" style="justify-content:space-between"><div class="r" style="gap:12px"><button class="ic" id="mi" data-a="menu" aria-label="Menu"><i class="a"></i><i class="z"></i></button><h1>Top Shelf</h1></div><button class="c on" data-a="add">+ Add</button></div>
+<div id="off" class="sm">Offline · saved copy, syncs later</div>
+<input class="in" id="q" placeholder="Do I own this?" aria-label="Search your collection" autocomplete="off">
+<div class="r"><button class="c chip" data-a="chip" data-f="All">All</button><button class="c chip" data-a="chip" data-f="VHS">VHS</button><button class="c chip" data-a="chip" data-f="DVD">DVD</button><button class="c chip" data-a="chip" data-f="Blu-ray">Blu-ray</button></div>
+<div id="grid"></div>
+<button class="bt" data-a="rand">Random pick</button>
+</div>
+<div id="sheet" hidden></div><div id="note" hidden></div>
+<label id="hl" for="hz" aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden"><input type="checkbox" id="hz" switch></label>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const J=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch{return d}};
+let S=Object.assign({owner:'vulpecula440',repo:'top-shelf-data',scan:1,mo:1,hp:1},J('ts_s',{})),D=J('ts_d',{items:[]}),N=null,Q='',F='All',R=[],Cur=null,nt;
+const keep=()=>{localStorage.ts_s=JSON.stringify(S);localStorage.ts_d=JSON.stringify(D)};
+const fmts=['VHS','DVD','Blu-ray','Other'],cls=f=>({VHS:'v',DVD:'d','Blu-ray':'b'}[f]||'e'),pal=['#0a1c8f','#2441e8','#081a7a','#1830c8','#3355ff','#0b1fa8'],img=p=>'https://image.tmdb.org/t/p/w185'+p;
+function note(t){const e=$('#note');e.textContent=t;e.hidden=!t;clearTimeout(nt);if(t)nt=setTimeout(()=>e.hidden=true,4000)}
+const enc=o=>{let s='';new TextEncoder().encode(JSON.stringify(o)).forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+const dec=c=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\n/g,'')),x=>x.charCodeAt(0))));
+const GH=()=>({Authorization:'Bearer '+S.token,Accept:'application/vnd.github+json'}),U=p=>`https://api.github.com/repos/${S.owner}/${S.repo}/contents/${p}`;
+async function pull(p){const r=await fetch(U(p),{headers:GH(),cache:'no-store'});if(r.status==404)return{};if(!r.ok)throw new Error('GitHub '+r.status);const j=await r.json();return{data:dec(j.content),sha:j.sha}}
+async function push(p,o,sha){const r=await fetch(U(p),{method:'PUT',headers:GH(),body:JSON.stringify({message:'Top Shelf sync',content:enc(o),sha})});if(r.status==409||r.status==422)return'conflict';if(!r.ok)throw new Error('GitHub '+r.status);return 1}
+const T=(p,q='')=>fetch(`https://api.themoviedb.org/3${p}?api_key=${S.tmdb}${q}`).then(r=>{if(!r.ok)throw new Error('TMDB '+r.status);return r.json()});
+function merge(a,b){const m=new Map();[...a.items,...b.items].forEach(i=>{const o=m.get(i.id);if(!o||i.u>o.u)m.set(i.id,i)});return{items:[...m.values()]}}
+async function sync(quiet){if(!S.token)return quiet||note('Add your GitHub token in Settings');if(!navigator.onLine)return quiet||note('Offline. Changes will sync later.');
+try{for(let n=0;n<3;n++){const r=await pull('data.json');if(r.data)D=merge(D,r.data);keep();if(await push('data.json',D,r.sha)!=='conflict')break}
+if(!S.tmdb){const c=await pull('config.json');if(c.data&&c.data.tmdb){S.tmdb=c.data.tmdb;keep()}}
+note('Synced')}catch(e){note('Sync failed: '+e.message)}render()}
+async function cover(p){try{const c=await caches.open('covers'),u=img(p);if(!await c.match(u))await c.put(u,await fetch(u,{mode:'no-cors'}))}catch{}}
+function card(i){const c=i.copies[0]||{f:'Other'},col=pal[[...i.id].reduce((s,x)=>s+x.charCodeAt(0),0)%6];
+return `<div data-a="open" data-id="${i.id}"><div class="cv${i.id==N?' n':''}"><div class="w" style="background:${col}">${i.poster?`<img alt="" src="${img(i.poster)}">`:esc(i.title[0])}<span class="sp ${cls(c.f)}">${esc(c.f)}</span></div></div><div class="t">${esc(i.title)}</div><div class="r">${[...new Set(i.copies.map(x=>x.f))].map(f=>`<span class="b">${esc(f)}</span>`).join('')}<span class="m">${esc(i.year)}</span></div></div>`}
+function render(){document.body.classList.toggle('scan',!!S.scan);document.body.classList.toggle('nomo',!S.mo);
+let a=D.items.filter(i=>!i.del),q=Q.toLowerCase();const any=a.length>0;
+if(q)a=a.filter(i=>(i.title+' '+(i.nl||'')+' '+i.year).toLowerCase().includes(q));
+if(F!='All')a=a.filter(i=>i.copies.some(c=>c.f==F));
+a.sort((x,y)=>(y.id==N)-(x.id==N)||x.title.localeCompare(y.title));
+$('#grid').innerHTML=a.map(card).join('')||`<div class="m" style="grid-column:1/4">${any?'Not on your shelf.':'Your shelf is empty. Tap + Add to start.'}</div>`;
+document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.f==F))}
+function sheet(h){const s=$('#sheet');s.innerHTML=h;s.hidden=false;s.scrollTop=0}
+const close=()=>$('#sheet').hidden=true,bk=t=>`<div class="hd"><button class="bk" data-a="close">◀</button><h1>${esc(t)}</h1></div>`;
+function menu(f){document.body.classList.toggle('open',f);$('#mi').classList.toggle('x',f)}
+const mt=()=>menu(!document.body.classList.contains('open'));
+function settings(){menu(false);sheet(`${bk('Settings')}<div><div class="lb">GitHub token</div><input class="in" id="sk" type="password" autocomplete="off" value="${esc(S.token||'')}"></div><div><div class="lb">TMDB API key</div><input class="in" id="st" autocomplete="off" value="${esc(S.tmdb||'')}"></div><div><div class="lb">Data repo (owner, name)</div><div class="r"><input class="in" id="so" value="${esc(S.owner)}"><input class="in" id="sr" value="${esc(S.repo)}"></div></div><div><div class="lb">Look and feel</div><div class="r">${[['scan','Scanlines'],['mo','Motion'],['hp','Haptics']].map(([k,l])=>`<button class="c${S[k]?' on':''}" data-a="tog" data-k="${k}">${l}</button>`).join('')}</div></div><button class="bt pr" data-a="saveset">Save and sync</button>`)}
+function credits(){menu(false);sheet(`${bk('Credits')}<div class="row" style="display:block"><b>Movie data and posters</b><p class="m">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div><div class="m">Top Shelf is a personal, private project.</div>`)}
+function addSheet(){R=[];sheet(`${bk('Add a title')}<input class="in" id="aq" placeholder="Search for a movie" autocomplete="off"><div id="ar" class="col"></div><button class="bt" data-a="hand">Add by hand</button>`);$('#aq').focus()}
+let st;async function find(v){const o=$('#ar');if(!o)return;if(v.length<2){o.innerHTML='';return}
+if(!S.tmdb){o.innerHTML='<div class="m">Add your TMDB key in Settings first.</div>';return}
+if(!navigator.onLine){o.innerHTML='<div class="m">Offline. Searching needs a connection, but you can add by hand.</div>';return}
+try{R=(await T('/search/movie','&include_adult=false&query='+encodeURIComponent(v))).results.slice(0,10);
+o.innerHTML=R.map((m,i)=>`<div class="row" data-a="pick" data-i="${i}"><div class="th">${m.poster_path?`<img alt="" src="${img(m.poster_path)}">`:''}</div><div><b>${esc(m.title)}</b><div class="m">${esc((m.release_date||'').slice(0,4))}</div></div></div>`).join('')||'<div class="m">No matches.</div>'}catch(x){o.textContent='Search failed: '+x.message}}
+function copyForm(){const c=Cur;sheet(`${bk('Add copy')}<div class="row"><div><b>${esc(c.title)}</b><div class="m">${esc(c.year)}</div></div></div><div><div class="lb">Format</div><div class="r">${fmts.map(f=>`<button class="c${f==c.f?' on':''}" data-a="fmt" data-f="${f}">${f}</button>`).join('')}</div></div><div><div class="lb">Edition</div><input class="in" id="ed" placeholder="Special edition, steelbook"></div><div><div class="lb">Region or language</div><input class="in" id="rg" placeholder="Region 2, Dutch"></div><button class="bt pr" data-a="savecopy">Save</button>`)}
+function openItem(i){sheet(`${bk(i.title)}<div class="r" style="gap:14px;align-items:flex-start"><div class="th big">${i.poster?`<img alt="" src="${img(i.poster)}">`:''}</div><div class="col">${i.nl&&i.nl!=i.title?`<b>${esc(i.nl)}</b>`:''}<div class="m">${esc(i.year)}</div></div></div><div class="lb">Your copies</div>${i.copies.map((c,k)=>`<div class="sm"><span><b>${esc(c.f)}</b> ${esc([c.e,c.r].filter(Boolean).join(' · '))}</span><button class="c" data-a="rmc" data-id="${i.id}" data-k="${k}">Remove</button></div>`).join('')}<button class="bt" data-a="more" data-id="${i.id}">+ Add another copy</button><button class="bt" data-a="del" data-id="${i.id}">Delete title</button>`)}
+const find1=id=>D.items.find(i=>i.id==id);
+function touch(i){i.u=Date.now();keep();close();render();sync(1)}
+document.addEventListener('pointerdown',e=>{if(S.hp&&e.target.closest('button,[data-a]')){navigator.vibrate&&navigator.vibrate(8);$('#hl').click()}});
+document.addEventListener('input',e=>{if(e.target.id=='aq'){clearTimeout(st);const v=e.target.value;st=setTimeout(()=>find(v),400)}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,d=t.dataset;
+if(a=='menu')mt();else if(a=='close')close();else if(a=='settings')settings();else if(a=='credits')credits();else if(a=='sync'){menu(false);sync()}
+else if(a=='add')addSheet();else if(a=='chip'){F=d.f;render()}
+else if(a=='rand'){const l=D.items.filter(i=>!i.del);if(l.length)openItem(l[Math.floor(Math.random()*l.length)])}
+else if(a=='open')openItem(find1(d.id));
+else if(a=='tog'){S[d.k]=S[d.k]?0:1;keep();t.classList.toggle('on',!!S[d.k]);render()}
+else if(a=='saveset'){S.token=$('#sk').value.trim();S.tmdb=$('#st').value.trim();S.owner=$('#so').value.trim();S.repo=$('#sr').value.trim();keep();
+if(S.token&&S.tmdb&&navigator.onLine)try{const c=await pull('config.json');await push('config.json',{tmdb:S.tmdb},c.sha)}catch{}
+close();sync()}
+else if(a=='pick'){const m=R[d.i];Cur={title:m.title,year:(m.release_date||'').slice(0,4),tmdb:m.id,poster:m.poster_path,f:'VHS',item:D.items.find(x=>x.tmdb==m.id)};copyForm()}
+else if(a=='hand'){const title=($('#aq').value||'').trim();if(!title)return note('Type a title first');Cur={title,year:prompt('Year (optional)')||'',tmdb:null,poster:null,f:'VHS'};copyForm()}
+else if(a=='more'){const i=find1(d.id);Cur={title:i.title,year:i.year,item:i,f:'VHS'};copyForm()}
+else if(a=='fmt'){Cur.f=d.f;document.querySelectorAll('[data-a=fmt]').forEach(b=>b.classList.toggle('on',b==t))}
+else if(a=='savecopy'){const copy={f:Cur.f,e:$('#ed').value.trim(),r:$('#rg').value.trim()};let it=Cur.item;const now=Date.now();
+if(it&&!it.del){if(it.copies.some(c=>c.f==copy.f)&&!confirm('You already own this on '+copy.f+'. Add another copy?'))return;it.copies.push(copy);it.u=now}
+else{let nl='';if(Cur.tmdb&&S.tmdb&&navigator.onLine)try{nl=(await T('/movie/'+Cur.tmdb,'&language=nl-NL')).title||''}catch{}
+if(it)Object.assign(it,{del:0,copies:[copy],u:now,nl});else{it={id:Cur.tmdb?'m'+Cur.tmdb:'h'+now,tmdb:Cur.tmdb,title:Cur.title,nl,year:Cur.year,poster:Cur.poster,copies:[copy],u:now};D.items.push(it)}
+if(it.poster)cover(it.poster)}
+N=it.id;keep();close();render();setTimeout(()=>{N=null;render()},5000);sync(1)}
+else if(a=='rmc'){const i=find1(d.id);if(i.copies.length==1){if(!confirm('This is the only copy, so the title will be deleted. Continue?'))return;i.del=1}else i.copies.splice(d.k,1);touch(i)}
+else if(a=='del'){if(!confirm('Delete this title and all its copies?'))return;const i=find1(d.id);i.del=1;touch(i)}});
+$('#q').oninput=e=>{Q=e.target.value;render()};
+const net=()=>document.body.classList.toggle('off',!navigator.onLine);addEventListener('offline',net);addEventListener('online',()=>{net();sync(1)});
+net();render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if(S.token)sync(1);else if(!D.items.length)settings();
+</script>
+</body>
+</html>
