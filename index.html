@@ -32,7 +32,7 @@ button:active{transform:translateY(1px);background:#000!important;box-shadow:ins
 .row,.sm{display:flex;gap:12px;background:var(--b1);border:2px solid var(--b2);padding:8px 10px;align-items:center;justify-content:space-between;font-size:14px}
 .row{justify-content:flex-start}
 .th{width:44px;height:66px;background:var(--b1);flex:none;overflow:hidden;border-left:3px solid rgba(0,0,0,.4)}.th.big{width:90px;height:135px}
-.th img,.w img{width:100%;height:100%;object-fit:cover;display:block}
+.th img,.w img{width:100%;height:100%;object-fit:cover;display:block}.w img{position:absolute;inset:0}
 #menu{position:fixed;inset:0 auto 0 0;width:276px;background:#06103f;box-shadow:inset -16px 0 28px rgba(0,0,0,.9),inset 0 0 0 2px var(--b2);padding:calc(28px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
 .mi{height:48px;display:flex;align-items:center;padding:0 14px;border:2px solid transparent;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:1px}
 .mi.on{background:#000;border-color:var(--b2);box-shadow:inset 0 0 14px #000;color:#fff}.dim{color:#6f7bb8}.rule{height:2px;background:var(--b2);margin:14px 0}
@@ -48,7 +48,7 @@ body.open #app{transform:translateX(270px)}
 .cv{position:relative;z-index:0}
 .w{position:relative;aspect-ratio:110/196;overflow:hidden;border-left:3px solid rgba(0,0,0,.4);display:flex;align-items:flex-end;padding:8px 8px 8px 22px;font-size:40px;font-weight:700;color:rgba(255,255,255,.35)}
 .sp{position:absolute;top:0;bottom:0;left:0;width:14px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:400 9px Michroma,'Arial Black',sans-serif;letter-spacing:1px;z-index:2}
-.sp.v{background:var(--w);color:#000}.sp.d{background:#000;color:#fff;border-right:1px solid var(--w)}.sp.b{background:#bfe9ff;color:#000;font:800 10px Nunito,sans-serif;letter-spacing:.5px}.sp.e{background:#000;color:#6f86ff;border-right:1px solid #6f86ff}
+.sp.v{background:var(--w);color:#000}.sp.d{background:#000;color:#fff;border-right:1px solid var(--w)}.sp.b{display:flex;margin:0;padding:0;background:#bfe9ff;color:#000;font:800 10px Nunito,sans-serif;letter-spacing:.5px}.sp.e{background:#000;color:#9fb3ff;border-right:1px solid #6f86ff}
 .t{margin-top:6px;font-size:13px;font-weight:700;line-height:1.2}
 .b{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;background:var(--w);color:#000;margin-right:4px}
 @keyframes scan{0%{background-position:0 100%;opacity:0}15%{opacity:1}85%{opacity:1}100%{background-position:0 0;opacity:0}}
@@ -70,7 +70,12 @@ html{touch-action:manipulation;overscroll-behavior:none}
 .eb{height:26px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border:1px solid var(--b2);background:#000;color:var(--m)}.eb.o{background:var(--w);color:#000;border-color:var(--w)}
 .ck{width:18px;height:18px;border:2px solid var(--b2);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}.ck.o{background:var(--w);color:#000;border-color:var(--w)}
 #chips{flex:1;min-width:0;align-items:flex-start}
-.sp.f{background:repeating-linear-gradient(0deg,#f2f2f2 0 6px,#c9d1ff 6px 12px);color:#000}.sp.g{background:#081a7a;color:#fff;border-right:1px solid var(--w)}
+.sp.f{background:repeating-linear-gradient(0deg,#f2f2f2 0 6px,#c9d1ff 6px 12px);color:#000}.sp.g{background:#3355ff;color:#fff;border-right:1px solid var(--w)}
+.sp.h{background:var(--w);color:#2441e8;border-right:1px solid #2441e8}
+.sp.i{background:repeating-linear-gradient(0deg,#000 0 8px,#1b2250 8px 16px);color:#fff;border-right:1px solid var(--w)}
+.sp.j{background:repeating-linear-gradient(0deg,#bfe9ff 0 6px,#8fc2ff 6px 12px);color:#000}
+.sp.k{background:linear-gradient(180deg,#fff,#bfe9ff);color:#000}
+.sp.rd{background:#d62839;color:#fff}.sp.yl{background:#ffd23f;color:#000}.sp.gn{background:#2ecc71;color:#000}.sp.or{background:#ff8a1f;color:#000}
 .pv{position:relative;width:50px;height:70px;background:var(--b1);border-left:3px solid rgba(0,0,0,.4);overflow:hidden;flex:none}
 .sw{position:relative;width:34px;height:60px;overflow:hidden;background:var(--b1);flex:none}.sw.sel{outline:2px solid #fff;outline-offset:2px}.sw .sp{font-size:9px}
 </style>
@@ -94,9 +99,9 @@ let S=Object.assign({owner:'vulpecula440',repo:'top-shelf-data',scan:1,mo:1,hp:1
 const keep=()=>{localStorage.ts_s=JSON.stringify(S);localStorage.ts_d=JSON.stringify(D)};
 const fmts=['VHS','DVD','Blu-ray','Other'],cls=f=>({VHS:'v',DVD:'d','Blu-ray':'b'}[f]||'e'),pal=['#0a1c8f','#2441e8','#081a7a','#1830c8','#3355ff','#0b1fa8'],img=p=>/^http/.test(p)?p.replace('media.rawg.io/media/games','media.rawg.io/media/resize/420/-/games'):'https://image.tmdb.org/t/p/w185'+p,orig=p=>/^http/.test(p)?p:img(p),im=p=>`<img alt="" src="${img(p)}" onerror="this.onerror=null;this.src='${orig(p)}'">`;
 const colr=i=>pal[[...i.id].reduce((s,x)=>s+x.charCodeAt(0),0)%6],fm=i=>[...new Set((i.t=='s'?i.parts||[]:i.copies||[]).map(x=>x.f))];
-const EDS=['Special edition','Steelbook',"Collector's edition",'Limited edition',"Director's cut",'Slipcase'],RGS=['PAL','Region 1','Region 2','Region 4','Region 5','Region A','Region B','Region free'],GRG=['PAL','NTSC-U','NTSC-J'],CMS=['Complete','No manual','No box','Sealed','Disc or cart only'],CNS=['Mint','Good','Worn'],LOOKS=['v','d','b','e','f','g'];
+const EDS=['Special edition','Steelbook',"Collector's edition",'Limited edition',"Director's cut",'Slipcase'],RGS=['PAL','Region 1','Region 2','Region 4','Region 5','Region A','Region B','Region free'],GRG=['PAL','NTSC-U','NTSC-J'],CMS=['Complete','No manual','No box','Sealed','Disc or cart only'],CNS=['Mint','Good','Worn'],LOOKS=['v','d','b','e','f','g','h','i','j','k','rd','yl','gn','or'];
 const PRE=[['PS1','PS1'],['PS2','PS2'],['PS3','PS3'],['PS4','PS4'],['PS5','PS5'],['PSP','PSP'],['Xbox','XBOX'],['Xbox 360','X360'],['Xbox One','XONE'],['Switch','SWITCH'],['Wii','WII'],['Wii U','WIIU'],['GameCube','GC'],['N64','N64'],['SNES','SNES'],['NES','NES'],['Game Boy','GB'],['DS','DS'],['3DS','3DS'],['PC','PC'],['Mega Drive','MD']];
-const DEF=['PS2','PS3','PS4','PS5','Switch','N64','Xbox 360','Wii','DS','PC'].map((n,i)=>({n,l:PRE.find(p=>p[0]==n)[1],k:LOOKS[i%6]}));
+const DEF=['PS2','PS3','PS4','PS5','Switch','N64','Xbox 360','Wii','DS','PC'].map((n,i)=>({n,l:PRE.find(p=>p[0]==n)[1],k:LOOKS[i%LOOKS.length]}));
 const pl=()=>D.plats||DEF,look=f=>(pl().find(x=>x.n==f)||{}).k||'e',lab=f=>(pl().find(x=>x.n==f)||{}).l||f;
 const tabOf=i=>i.t=='s'?'series':i.t=='g'?'games':'movies',sp=x=>(x||'').split(', ').filter(Boolean);
 const cp=(list,sel,a,ex='')=>list.map(v=>`<button class="c${sel.includes(v)?' on':''}" data-a="${a}" data-v="${esc(v)}"${ex}>${esc(v)}</button>`).join('');
@@ -201,7 +206,7 @@ const dec={};mv.forEach(i=>{const y=+i.year;if(y){const d=Math.floor(y/10)*10;de
 sheet(bk('Stats')+sec('Overview',row('Titles in total',live.length)+row('Movies',mv.length)+row('Series',sr.length)+row('Games',gm.length)+row('Movie and game copies',mc+gc))+sec('Movies by format',['VHS','DVD','Blu-ray','Other'].map(f=>row(f,cnt(mv,f))).join(''))+sec('Series',row('Shows',sr.length)+row('Complete',done)+row('Incomplete',sr.length-done)+row('Episodes owned',eps)+row('Tapes and discs listed',pcs)+['VHS','DVD','Blu-ray'].map(f=>row('Series with '+f,sr.filter(i=>(i.parts||[]).some(p=>p.f==f)).length)).join(''))+(gm.length?sec('Games by platform',Object.entries(pf).sort((a,b)=>b[1]-a[1]).map(([k,v])=>row(k,v)).join('')):'')+(Object.keys(dec).length?sec('Movies by decade',Object.entries(dec).sort().map(([k,v])=>row(k+'s',v)).join('')):''))}
 function platforms(){menu(false);sheet(`${bk('Platforms')}${pl().map((p,k)=>`<div class="row" data-a="pe" data-k="${k}"><div class="pv"><span class="sp ${p.k}">${esc(p.l)}</span></div><div><b>${esc(p.n)}</b><div class="m">Tap to edit</div></div></div>`).join('')}<button class="bt pr" data-a="pa">+ Add platform</button>`)}
 let Pe=null;
-function platEdit(k){const L=pl(),p=k<0?{n:'',l:'',k:LOOKS.find(x=>!L.some(y=>y.k==x))||LOOKS[L.length%6]}:L[k];Pe={k,lk:p.k};
+function platEdit(k){const L=pl(),p=k<0?{n:'',l:'',k:LOOKS.find(x=>!L.some(y=>y.k==x))||LOOKS[L.length%LOOKS.length]}:L[k];Pe={k,lk:p.k};
 sheet(`${bk(k<0?'Add platform':'Edit platform')}<div class="r" style="gap:16px"><div class="pv" style="width:70px;height:110px"><span class="sp ${p.k}" id="pvx" style="width:22px;font-size:12px">${esc(p.l||'?')}</span></div><div class="m">Preview of the bar on your covers</div></div>${k<0?`<div><div class="lb">Quick pick</div><div class="r wrap">${PRE.filter(x=>!L.some(y=>y.n==x[0])).map(x=>`<button class="c" data-a="ppre" data-n="${esc(x[0])}" data-l="${esc(x[1])}">${esc(x[0])}</button>`).join('')}</div></div>`:''}<div><div class="lb">Name</div><input class="in" id="pn" value="${esc(p.n)}"></div><div><div class="lb">Bar label (up to 8 characters)</div><input class="in" id="pl" maxlength="8" value="${esc(p.l)}"></div><div><div class="lb">Look</div><div class="r wrap" style="gap:12px">${LOOKS.map(x=>`<div class="sw${x==p.k?' sel':''}" data-a="plk" data-v="${x}"><span class="sp ${x}">${esc(p.l||'ABC')}</span></div>`).join('')}</div></div><button class="bt pr" data-a="psave">Save</button>${k<0?'':'<button class="bt" data-a="pdel">Delete platform</button>'}`)}
 function pvu(){const l=($('#pl').value||'?').toUpperCase(),p=$('#pvx');p.textContent=l;p.className='sp '+Pe.lk;document.querySelectorAll('.sw').forEach(w=>{w.classList.toggle('sel',w.dataset.v==Pe.lk);w.firstChild.textContent=l||'ABC'})}
 function touch(i){i.u=Date.now();keep();close();render();sync(1)}
@@ -280,6 +285,9 @@ const i=Tp.i;i.parts.push({k:'t',f:Tp.f,name:Tp.name.trim(),eps:[...Tp.sel].map(
 let tx=0,ty=0,sw=0;const ap=$('#app');
 ap.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;sw=e.target.closest('input')?0:1},{passive:true});
 ap.addEventListener('touchend',e=>{if(!sw||!$('#sheet').hidden)return;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;const o=document.body.classList.contains('open');if(dx>0&&!o)menu(true);else if(dx<0&&o)menu(false)},{passive:true});
+const sh=$('#sheet');let sx=0,sy=0,sk=0;
+sh.addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;sk=e.target.closest('input')?0:1},{passive:true});
+sh.addEventListener('touchend',e=>{if(!sk)return;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;if(dx>70&&dx>Math.abs(dy)*2){const b=sh.querySelector('.bk');if(b)b.click()}},{passive:true});
 $('#q').oninput=e=>{Q=e.target.value;render()};
 const net=()=>document.body.classList.toggle('off',!navigator.onLine);addEventListener('offline',net);addEventListener('online',()=>{net();sync(1)});
 net();render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
