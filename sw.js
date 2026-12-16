@@ -1,6 +1,6 @@
-const V='ts-v3',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-180.png'];
+const V='ts-v4',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>0)))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V&&x!='covers'&&x!='fonts').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V&&x!='covers'&&x!='fonts'&&x!='details').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const nf=(r,key)=>new Promise(res=>{const t=setTimeout(()=>caches.match(key,{ignoreSearch:true}).then(m=>m&&res(m)),3000);
 fetch(r).then(n=>{clearTimeout(t);if(n.ok){const k=n.clone();caches.open(V).then(c=>c.put(key,k))}res(n)}).catch(()=>{clearTimeout(t);caches.match(key,{ignoreSearch:true}).then(m=>res(m||Response.error()))})});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;const u=new URL(r.url);
