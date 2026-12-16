@@ -92,6 +92,11 @@ body #app{left:276px;transform:none!important;box-shadow:none}#mi,#shade{display
 #grid{grid-template-columns:repeat(auto-fill,150px);gap:20px 16px;justify-content:start}
 #grid.list{grid-template-columns:minmax(0,760px)}
 }
+.th{position:relative}
+.lbn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;background:rgba(0,0,0,.6);border:2px solid var(--b2);color:#fff;font-size:26px;z-index:2}.lbn.l{left:6px}.lbn.r{right:6px}
+.lbc{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;background:var(--b1);border:2px solid var(--b2);color:#fff;font-size:18px;z-index:2}
+.lbt{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:var(--m);font-size:13px}
+.cf{position:relative;width:220px;height:392px;overflow:hidden;background:#000;touch-action:none;margin:0 auto;border:2px solid var(--b2);cursor:grab}.cf img{user-select:none;-webkit-user-drag:none;pointer-events:none}
 </style>
 </head>
 <body>
@@ -105,13 +110,13 @@ body #app{left:276px;transform:none!important;box-shadow:none}#mi,#shade{display
 <div id="grid"></div>
 <button class="bt" data-a="rand">Random pick</button>
 </div>
-<div id="sheet" hidden></div><div id="note" hidden></div><div id="lb" hidden data-a="lbx"></div>
+<div id="sheet" hidden></div><div id="note" hidden></div><div id="lb" hidden></div><input type="file" id="pf" accept="image/*" hidden>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const J=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch{return d}};
 let S=Object.assign({owner:'vulpecula440',repo:'top-shelf-data',scan:1,mo:1,hp:1,bulk:1,lf:'VHS',view:'grid',rec:[],tab:'movies',sort:'az',gp:'',qr:'',qe:[],qgr:'',qcm:''},J('ts_s',{})),D=J('ts_d',{items:[]}),N=null,Q='',F='All',R=[],SS=[],Cur=null,Tp=null,SN=0,nt,st,busy=0,again=0;
 const keep=()=>{localStorage.ts_s=JSON.stringify(S);localStorage.ts_d=JSON.stringify(D)};
-const fmts=['VHS','DVD','Blu-ray','Other'],cls=f=>({VHS:'v',DVD:'d','Blu-ray':'b'}[f]||'e'),pal=['#0a1c8f','#2441e8','#081a7a','#1830c8','#3355ff','#0b1fa8'],img=p=>/^http/.test(p)?p.replace(/media\.rawg\.io\/media\/(games|screenshots)/,'media.rawg.io/media/resize/420/-/$1'):'https://image.tmdb.org/t/p/w185'+p,orig=p=>/^http/.test(p)?p:img(p),im=p=>`<img alt="" src="${img(p)}" onerror="this.onerror=null;this.src='${orig(p)}'">`;
+const fmts=['VHS','DVD','Blu-ray','Other'],cls=f=>({VHS:'v',DVD:'d','Blu-ray':'b'}[f]||'e'),pal=['#0a1c8f','#2441e8','#081a7a','#1830c8','#3355ff','#0b1fa8'],ownUrl=p=>{const a=p.split(':');return new URL('__p/'+a[1]+'?v='+a[2]+'&r='+(S.pr||0),location.href).href},img=p=>(p=String(p||''))&&p.startsWith('own:')?ownUrl(p):/^http/.test(p)?p.replace(/media\.rawg\.io\/media\/(games|screenshots)/,'media.rawg.io/media/resize/420/-/$1'):'https://image.tmdb.org/t/p/w185'+p,orig=p=>/^http/.test(p)?p:img(p),im=p=>`<img alt="" src="${img(p)}" onerror="this.onerror=null;this.src='${orig(p)}'">`;
 const colr=i=>pal[[...i.id].reduce((s,x)=>s+x.charCodeAt(0),0)%6],fm=i=>[...new Set((i.t=='s'?i.parts||[]:i.copies||[]).map(x=>x.f))];
 const EDS=['Special edition','Steelbook',"Collector's edition",'Limited edition',"Director's cut",'Slipcase'],RGS=['PAL','Region 1','Region 2','Region 4','Region 5','Region A','Region B','Region free'],GRG=['PAL','NTSC-U','NTSC-J'],CMS=['Complete','No manual','No box','Sealed','Disc or cart only'],CNS=['Mint','Good','Worn'],LOOKS=['v','d','b','e','f','g','h','i','j','k','rd','yl','gn','or'];
 const PRE=[['PS1','PS1'],['PS2','PS2'],['PS3','PS3'],['PS4','PS4'],['PS5','PS5'],['PSP','PSP'],['Xbox','XBOX'],['Xbox 360','X360'],['Xbox One','XONE'],['Switch','SWITCH'],['Wii','WII'],['Wii U','WIIU'],['GameCube','GC'],['N64','N64'],['SNES','SNES'],['NES','NES'],['Game Boy','GB'],['DS','DS'],['3DS','3DS'],['PC','PC'],['Mega Drive','MD']];
@@ -126,7 +131,7 @@ const AB={'Special edition':'SE','Steelbook':'STEEL',"Collector's edition":'CE',
 const eds=i=>[...new Set((i.copies||[]).flatMap(c=>sp(c.e)))].map(x=>AB[x]||x.slice(0,5).toUpperCase());
 const tgs=i=>{const a=eds(i);return a.length?`<div class="tg">${a.slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}${a.length>2?`<span>+${a.length-2}</span>`:''}</div>`:''};
 const tl=i=>eds(i).slice(0,2).map(x=>`<span class="b">${esc(x)}</span>`).join('');
-const big=p=>/^http/.test(p)?p:'https://image.tmdb.org/t/p/w780'+p;
+const big=p=>p.startsWith('own:')?ownUrl(p):/^http/.test(p)?p:'https://image.tmdb.org/t/p/w780'+p;
 const imc=(p,c)=>`<img class="${c}" alt="" src="${img(p)}" onerror="this.onerror=null;this.src='${orig(p)}'">`;
 const ordp=i=>(i.parts||[]).map((p,k)=>({p,k})).sort((x,y)=>(x.p.k=='r')!=(y.p.k=='r')?(x.p.k=='r'?-1:1):x.p.k=='r'?x.p.a-y.p.a:x.p.name.localeCompare(y.p.name,undefined,{numeric:true}));
 let syT;const sched=()=>{clearTimeout(syT);syT=setTimeout(()=>sync(1),1500)};
@@ -144,8 +149,8 @@ if(busy){again=1;return}busy=1;
 try{for(let n=0;n<3;n++){const r=await pull('data.json');if(r.data)D=merge(D,r.data);keep();if(await push('data.json',D,r.sha)!=='conflict')break}
 if(!S.tmdb||!S.rawg){const c=await pull('config.json');if(c.data){if(!S.tmdb&&c.data.tmdb)S.tmdb=c.data.tmdb;if(!S.rawg&&c.data.rawg)S.rawg=c.data.rawg;keep()}}
 if(!quiet)note('Synced')}catch(e){note('Sync failed: '+e.message)}
-busy=0;render();warm();if(again){again=0;sync(1)}}
-async function cover(p){try{const c=await caches.open('covers'),u=img(p);if(!await c.match(u))await c.put(u,await fetch(u,{mode:'no-cors'}))}catch{}}
+busy=0;render();warm();flushPhotos();fetchPhotos();if(again){again=0;sync(1)}}
+async function cover(p){if(p.startsWith('own:'))return;try{const c=await caches.open('covers'),u=img(p);if(!await c.match(u))await c.put(u,await fetch(u,{mode:'no-cors'}))}catch{}}
 async function warm(){if(!navigator.onLine)return;for(const i of D.items)if(!i.del&&i.poster)await cover(i.poster)}
 /* series helpers: episodes are numbered across the whole show */
 function offs(i){let o=0;return(i.seasons||[]).slice().sort((a,b)=>a.n-b.n).map(s=>{const r={n:s.n,c:s.c,s:o+1,e:o+s.c};o+=s.c;return r})}
@@ -153,13 +158,16 @@ const tot=i=>offs(i).reduce((a,s)=>a+s.c,0);
 function stat(i){const own=new Set();(i.parts||[]).forEach(p=>{if(p.k=='r')for(let n=p.a;n<=p.b;n++)own.add(n);else p.eps.forEach(e=>e.n&&own.add(e.n))});const t=tot(i);return{own,t,c:t?[...own].filter(n=>n<=t).length:own.size}}
 function runs(f,a,b){const r=[];let s=0;for(let n=a;n<=b+1;n++){const y=n<=b&&f(n);if(y&&!s)s=n;if(!y&&s){r.push([s,n-1]);s=0}}return r}
 const rg=r=>r.map(([a,b])=>a==b?a:a+'–'+b).join(' · ');
-const poster=i=>i.poster?(i.t=='g'?imc(i.poster,'bg')+imc(i.poster,'fg'):im(i.poster)):esc(i.title[0]);
+const ownp=i=>(i.poster||'').startsWith('own:'),pu=id=>new URL('__p/'+id,location.href).href;
+function cstyle(c){const[cx,cy,z,iw,ih]=c,fa=110/196,w1=Math.min(iw,ih*fa),h1=w1/fa,w=w1/z,h=h1/z,l=Math.min(Math.max(cx*iw-w/2,0),iw-w),t=Math.min(Math.max(cy*ih-h/2,0),ih-h);return `position:absolute;object-fit:fill;max-width:none;width:${iw/w*100}%;height:${ih/h*100}%;left:${-l/w*100}%;top:${-t/h*100}%`}
+const pimg=(i,ex)=>ownp(i)?`<img alt="" src="${ownUrl(i.poster)}" onerror="this.style.visibility='hidden'" style="${ex&&i.pc&&i.pc[3]?cstyle(i.pc):'object-position:'+((i.pc||[.5,.5])[0]*100)+'% '+((i.pc||[.5,.5])[1]*100)+'%'}">`:(i.poster?im(i.poster):'');
+const poster=i=>i.poster?(ownp(i)?pimg(i,1):i.t=='g'?imc(i.poster,'bg')+imc(i.poster,'fg'):im(i.poster)):esc(i.title[0]);
 const spn=(i,c)=>i.t=='g'?`<span class="sp ${look(c.f)}">${esc(lab(c.f))}</span>`:`<span class="sp ${cls(c.f)}">${esc(c.f)}</span>`;
 function mcard(i){const c=i.copies[0]||{f:'Other'};
 return `<div data-a="open" data-id="${i.id}"><div class="cv${i.id==N?' n':''}"><div class="w${i.t=='g'?' gm':''}" style="background:${colr(i)}">${poster(i)}${spn(i,c)}${tgs(i)}</div></div><div class="t">${esc(i.title)}</div><div class="r">${fm(i).map(f=>`<span class="b">${esc(f)}</span>`).join('')}<span class="m">${esc(i.year)}</span></div></div>`}
 function scard(i){const s=stat(i),p=(i.parts||[])[0]||{f:'—'},pc=s.t?Math.round(100*s.c/s.t):0;
 return `<div data-a="open" data-id="${i.id}"><div class="cv${i.id==N?' n':''}"><div class="w" style="background:${colr(i)}">${poster(i)}<span class="sp ${cls(p.f)}">${esc(p.f)}</span></div></div><div class="t">${esc(i.title)}</div><div class="pg"><div class="pf" style="width:${pc}%"></div></div><div class="m" style="margin-top:4px">${s.c} of ${s.t||'?'} eps</div></div>`}
-function li(i){const sr=i.t=='s',s=sr?stat(i):0;return `<div data-a="open" data-id="${i.id}"><div class="cv${i.id==N?' n':''}"><div class="li"><div class="th" style="background:${colr(i)}">${i.poster?`${im(i.poster)}`:''}</div><div class="col" style="flex:1;min-width:0"><div class="t" style="margin:0">${esc(i.title)}</div><div class="m">${esc(i.year)}${i.nl&&i.nl!=i.title?' · '+esc(i.nl):''}</div></div><div class="r" style="flex:none">${sr?`<span class="m">${s.c}/${s.t||'?'}</span>`:fm(i).map(f=>`<span class="b">${esc(f)}</span>`).join('')}${sr?'':tl(i)}</div></div></div></div>`}
+function li(i){const sr=i.t=='s',s=sr?stat(i):0;return `<div data-a="open" data-id="${i.id}"><div class="cv${i.id==N?' n':''}"><div class="li"><div class="th" style="background:${colr(i)}">${pimg(i)}</div><div class="col" style="flex:1;min-width:0"><div class="t" style="margin:0">${esc(i.title)}</div><div class="m">${esc(i.year)}${i.nl&&i.nl!=i.title?' · '+esc(i.nl):''}</div></div><div class="r" style="flex:none">${sr?`<span class="m">${s.c}/${s.t||'?'}</span>`:fm(i).map(f=>`<span class="b">${esc(f)}</span>`).join('')}${sr?'':tl(i)}</div></div></div></div>`}
 function render(){document.body.classList.toggle('scan',!!S.scan);document.body.classList.toggle('nomo',!S.mo);
 const sv=S.tab=='series',q=Q.toLowerCase();
 [['tm','movies','Movies'],['ts','series','Series'],['tgm','games','Games']].forEach(([id,k,l])=>{$('#'+id).textContent=(S.tab==k?'▶ ':'')+l;$('#'+id).classList.toggle('on',S.tab==k)});
@@ -212,9 +220,9 @@ let seasons=[],nl='';try{seasons=((await T('/tv/'+m.id)).seasons||[]).filter(s=>
 try{nl=(await T('/tv/'+m.id,'&language=nl-NL')).name||''}catch{}
 if(it)Object.assign(it,{del:0,parts:[],seasons,nl,u:now});else{it={id:'s'+m.id,t:'s',tmdb:m.id,title:m.name,nl,year:(m.first_air_date||'').slice(0,4),poster:m.poster_path,seasons,parts:[],copies:[],u:now,c:now};D.items.push(it)}
 if(it.poster)cover(it.poster);N=it.id;keep();render();sync(1);openSeries(it)}
-function openItem(i){const g=i.t=='g',E=g?GEDS:EDS;sheet(`${bk(i.title)}<div class="r" style="gap:14px;align-items:flex-start"><div class="th big" data-a="zoom" data-u="${i.poster?esc(big(i.poster)):''}">${i.poster?im(i.poster):''}</div><div class="col">${i.nl&&i.nl!=i.title?`<b>${esc(i.nl)}</b>`:''}<div class="m">${esc(i.year)}</div></div></div><div id="dt" class="col" data-id="${i.id}"></div><div class="lb">Your copies</div>${i.copies.map((c,k)=>{const ex=` data-id="${i.id}" data-k="${k}"`,oth=sp(c.e).filter(x=>!E.includes(x)).join(', ');return `<div class="sm" style="display:block"><div class="r" style="justify-content:space-between"><b>${esc(c.f)}</b><button class="c" data-a="rmc" data-id="${i.id}" data-k="${k}">Remove</button></div>${g?`<div class="lb" style="margin-top:8px">Completeness</div><div class="r wrap">${cp(CMS,[c.cm],'tcm',ex)}</div><div class="lb" style="margin-top:8px">Condition</div><div class="r wrap">${cp(CNS,[c.cn],'tcn',ex)}</div>`:''}<div class="lb" style="margin-top:8px">Edition</div><div class="r wrap">${cp(E,sp(c.e),'ted',ex)}</div>${oth?`<div class="m">Other: ${esc(oth)}</div>`:''}<div class="lb" style="margin-top:8px">Region</div><div class="r wrap">${cp(g?GRG:RGS,[c.r],'trg',ex)}</div></div>`}).join('')}<button class="bt" data-a="more" data-id="${i.id}">+ Add another copy</button><button class="bt" data-a="chgp" data-id="${i.id}">Change ${g?'picture':'poster'}</button><button class="bt" data-a="del" data-id="${i.id}">Delete title</button>`);fillDet(i)}
+function openItem(i){const g=i.t=='g',E=g?GEDS:EDS;sheet(`${bk(i.title)}<div class="r" style="gap:14px;align-items:flex-start"><div class="th big" data-a="zoom" data-u="${i.poster?esc(big(i.poster)):''}">${pimg(i)}</div><div class="col">${i.nl&&i.nl!=i.title?`<b>${esc(i.nl)}</b>`:''}<div class="m">${esc(i.year)}</div></div></div><div id="dt" class="col" data-id="${i.id}"></div><div class="lb">Your copies</div>${i.copies.map((c,k)=>{const ex=` data-id="${i.id}" data-k="${k}"`,oth=sp(c.e).filter(x=>!E.includes(x)).join(', ');return `<div class="sm" style="display:block"><div class="r" style="justify-content:space-between"><b>${esc(c.f)}</b><button class="c" data-a="rmc" data-id="${i.id}" data-k="${k}">Remove</button></div>${g?`<div class="lb" style="margin-top:8px">Completeness</div><div class="r wrap">${cp(CMS,[c.cm],'tcm',ex)}</div><div class="lb" style="margin-top:8px">Condition</div><div class="r wrap">${cp(CNS,[c.cn],'tcn',ex)}</div>`:''}<div class="lb" style="margin-top:8px">Edition</div><div class="r wrap">${cp(E,sp(c.e),'ted',ex)}</div>${oth?`<div class="m">Other: ${esc(oth)}</div>`:''}<div class="lb" style="margin-top:8px">Region</div><div class="r wrap">${cp(g?GRG:RGS,[c.r],'trg',ex)}</div></div>`}).join('')}<button class="bt" data-a="more" data-id="${i.id}">+ Add another copy</button><button class="bt" data-a="chgp" data-id="${i.id}">Change ${g?'picture':'poster'}</button><button class="bt" data-a="del" data-id="${i.id}">Delete title</button>`);fillDet(i)}
 function openSeries(i,n){const L=offs(i),s=stat(i),sn=L.find(x=>x.n==n)||L[0];SN=sn?sn.n:0;const pc=s.t?Math.round(100*s.c/s.t):0;
-let h=`${bk(i.title)}<div class="r" style="gap:14px;align-items:flex-start"><div class="th big" data-a="zoom" data-u="${i.poster?esc(big(i.poster)):''}">${i.poster?`${im(i.poster)}`:''}</div><div class="col" style="flex:1">${i.nl&&i.nl!=i.title?`<b>${esc(i.nl)}</b>`:''}<div class="m">${esc(i.year)}</div><div class="m">${s.c} of ${s.t||'?'} episodes</div><div class="pg"><div class="pf" style="width:${pc}%"></div></div></div></div>`;
+let h=`${bk(i.title)}<div class="r" style="gap:14px;align-items:flex-start"><div class="th big" data-a="zoom" data-u="${i.poster?esc(big(i.poster)):''}">${pimg(i)}</div><div class="col" style="flex:1">${i.nl&&i.nl!=i.title?`<b>${esc(i.nl)}</b>`:''}<div class="m">${esc(i.year)}</div><div class="m">${s.c} of ${s.t||'?'} episodes</div><div class="pg"><div class="pf" style="width:${pc}%"></div></div></div></div>`;
 if(!L.length)h+=`<div><div class="lb">Total episodes</div><input class="in" id="tt" data-id="${i.id}" inputmode="numeric" placeholder="How many episodes does it have?"></div>`;
 else h+=`<div class="r wrap">${L.map(x=>`<button class="c${x.n==SN?' on':''}" data-a="ssn" data-id="${i.id}" data-n="${x.n}">S${x.n}</button>`).join('')}</div><div class="eg">${Array.from({length:sn.c},(_,k)=>{const e=sn.s+k;return `<div class="eb${s.own.has(e)?' o':''}">${e}</div>`}).join('')}</div><div style="font-size:13px;line-height:1.6"><div><span class="m">OWNED</span> ${rg(runs(e=>s.own.has(e),sn.s,sn.e))||'none'}</div><div><span class="m">MISSING</span> ${rg(runs(e=>!s.own.has(e),sn.s,sn.e))||'none'}</div></div>`;
 h+=`<div id="dt" class="col" data-id="${i.id}"></div><div class="lb">Your parts</div>`+(ordp(i).map(({p,k})=>p.k=='r'?`<div class="sm"><span>${p.a}–${p.b} · ${esc(p.f)}${p.note?' · '+esc(p.note):''}</span><button class="c" data-a="rmp" data-id="${i.id}" data-k="${k}">Remove</button></div>`:`<div class="sm" style="display:block" data-a="tg"><div class="r" style="justify-content:space-between"><b>${esc(p.name)}</b><span class="m">${esc(p.f)} · ${p.eps.length} ep <span class="ar">▸</span></span><button class="c" data-a="rmp" data-id="${i.id}" data-k="${k}">Remove</button></div><div class="ep" hidden style="margin-top:8px">${p.eps.map(e=>`<div class="m" style="color:#fff">✓ ${esc(e.t)}</div>`).join('')}</div></div>`).join('')||'<div class="m">No parts yet.</div>');
@@ -228,19 +236,46 @@ function tapeForm(){const i=Tp.i,L=offs(i);sheet(`<div class="hd"><button class=
 const unit=f=>f=='VHS'?'Tape':f=='Other'?'Item':'Disc',find1=id=>D.items.find(i=>i.id==id),openAny=i=>i.t=='s'?openSeries(i):openItem(i);
 async function loadDet(i){const k='/__d/'+i.id;let c=null,d=null;try{c=await caches.open('details');const m=await c.match(k);if(m)d=await m.json()}catch{}
 if(d||!navigator.onLine)return d;
-try{if(i.t=='g'){if(!i.rawg||!S.rawg)return null;const g=await Rg('/games/'+i.rawg),sh=await Rg(`/games/${i.rawg}/screenshots`);d={ov:g.description_raw||'',g:(g.genres||[]).map(x=>x.name),dev:(g.developers||[]).map(x=>x.name),pub:(g.publishers||[]).map(x=>x.name),shots:(sh.results||[]).slice(0,8).map(x=>x.image)}}
+try{if(i.t=='g'){if(!i.rawg||!S.rawg)return null;const g=await Rg('/games/'+i.rawg),sh=await Rg(`/games/${i.rawg}/screenshots`);d={ov:g.description_raw||'',g:(g.genres||[]).map(x=>x.name),dev:(g.developers||[]).map(x=>x.name),pub:(g.publishers||[]).map(x=>x.name),shots:(sh.results||[]).map(x=>x.image).filter(Boolean).slice(0,8)}}
 else{if(!i.tmdb||!S.tmdb)return null;const r=await T(`/${i.t=='s'?'tv':'movie'}/${i.tmdb}`,'&append_to_response=credits');d={ov:r.overview||'',tag:r.tagline||'',rt:r.runtime||(r.episode_run_time||[])[0]||0,g:(r.genres||[]).map(x=>x.name),cast:((r.credits||{}).cast||[]).slice(0,8).map(x=>x.name),dir:((r.credits||{}).crew||[]).filter(x=>x.job=='Director').slice(0,2).map(x=>x.name),by:(r.created_by||[]).map(x=>x.name)}}
 try{if(c)await c.put(k,new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}}))}catch{}return d}catch{return null}}
 async function fillDet(i){const d=await loadDet(i),e=$('#dt');if(!e||e.dataset.id!=i.id)return;
 if(!d){e.innerHTML=navigator.onLine?'':'<div class="m">Details need a connection the first time.</div>';return}
 const ln=(l,a)=>a&&a.length?`<div class="m"><span style="color:#fff">${l}</span> ${esc(a.join(', '))}</div>`:'';
 e.innerHTML=(d.tag?`<div class="m"><i>${esc(d.tag)}</i></div>`:'')+(d.ov?`<p style="margin:0;font-size:14px;line-height:1.5">${esc(d.ov)}</p>`:'')+ln('Cast:',d.cast)+ln('Director:',d.dir)+ln('Created by:',d.by)+ln('Developer:',d.dev)+ln('Publisher:',d.pub)+ln('Genres:',d.g)+(d.rt?`<div class="m"><span style="color:#fff">Runtime:</span> ${d.rt} min</div>`:'')+(d.shots&&d.shots.length?`<div class="lb">Pictures</div><div class="shots">${d.shots.map(u=>`<span data-a="zoom" data-u="${esc(u)}">${im(u)}</span>`).join('')}</div>`:'')}
-let Pp=null;
-async function pickPoster(i){sheet(`${bk('Pick a poster')}<div class="m">Loading…</div>`);let L=[];
+let Pp=null,Ph=null,Ck=null,Gl=null;
+const ghSha=async p=>{const r=await fetch(U(p),{headers:GH(),cache:'no-store'});return r.ok?(await r.json()).sha:undefined};
+const qdel=id=>{S.pdel=[...new Set([...(S.pdel||[]),id])];S.pq=(S.pq||[]).filter(x=>x!=id);try{caches.open('photos').then(c=>c.delete(pu(id)))}catch{}keep()};
+async function addPhoto(f){const i=Ph;if(!i)return;note('Processing photo…');
+try{const u=URL.createObjectURL(f),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});
+const sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82)),ts=Date.now();
+await(await caches.open('photos')).put(pu(i.id),new Response(b,{headers:{'Content-Type':'image/jpeg'}}));
+if(!ownp(i))i.op=i.poster||null;i.poster='own:'+i.id+':'+ts;i.pc=[.5,.5,1,w,h];i.u=ts;S.pv=S.pv||{};S.pv[i.id]=String(ts);S.pr=(S.pr||0)+1;S.pq=[...new Set([...(S.pq||[]),i.id])];S.pdel=(S.pdel||[]).filter(x=>x!=i.id);keep();render();sync(1);note('');cropSheet(i)}
+catch(e){note('Could not use that photo')}}
+const b64of=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
+async function flushPhotos(){if(!S.token||!navigator.onLine)return;
+for(const id of [...(S.pq||[])]){try{const m=await(await caches.open('photos')).match(pu(id));if(!m){S.pq=S.pq.filter(x=>x!=id);continue}
+const p='photos/'+id+'.jpg',r=await fetch(U(p),{method:'PUT',headers:GH(),body:JSON.stringify({message:'Top Shelf photo',content:await b64of(await m.blob()),sha:await ghSha(p)})});if(r.ok)S.pq=S.pq.filter(x=>x!=id)}catch{}}
+for(const id of [...(S.pdel||[])]){try{const p='photos/'+id+'.jpg',sh=await ghSha(p);if(sh){const r=await fetch(U(p),{method:'DELETE',headers:GH(),body:JSON.stringify({message:'Top Shelf photo removed',sha:sh})});if(r.ok)S.pdel=S.pdel.filter(x=>x!=id)}else S.pdel=S.pdel.filter(x=>x!=id)}catch{}}
+keep()}
+async function fetchPhotos(){if(!S.token||!navigator.onLine)return;let ch=0;
+for(const i of D.items){if(i.del||!ownp(i)||(S.pq||[]).includes(i.id))continue;const v=i.poster.split(':')[2];if((S.pv||{})[i.id]==v)continue;
+try{const r=await fetch(U('photos/'+i.id+'.jpg'),{headers:GH(),cache:'no-store'});if(!r.ok)continue;const j=await r.json(),bin=atob(j.content.replace(/\n/g,'')),a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);
+await(await caches.open('photos')).put(pu(i.id),new Response(new Blob([a],{type:'image/jpeg'}),{headers:{'Content-Type':'image/jpeg'}}));S.pv=S.pv||{};S.pv[i.id]=v;ch=1}catch{}}
+if(ch){S.pr=(S.pr||0)+1;keep();render()}}
+function crender(){const c=Ck,box=$('#cf');if(!box)return;if(!c.iw){const im=new Image();im.onload=()=>{c.iw=im.naturalWidth;c.ih=im.naturalHeight;crender()};im.src=ownUrl(c.i.poster);return}
+box.innerHTML=`<img alt="" src="${ownUrl(c.i.poster)}" style="${cstyle([c.cx,c.cy,c.z,c.iw,c.ih])}">`}
+function cropSheet(i){const p=i.pc||[.5,.5,1,0,0];Ck={i,cx:p[0],cy:p[1],z:p[2],iw:p[3],ih:p[4]};
+sheet(`${bk('Adjust the crop')}<div class="m">Drag the picture to move it. Use the slider to zoom. This is exactly how it will look on the shelf.</div><div class="cf" id="cf"></div><div><div class="lb">Zoom</div><input type="range" id="cz" min="1" max="4" step="0.05" value="${Ck.z}" style="width:100%"></div><button class="bt pr" data-a="csave">Save</button>`);crender()}
+function lb(){const l=$('#lb');if(!Gl){l.hidden=true;return}const n=Gl.l.length;l.innerHTML=`<button class="lbc" data-a="lbx" aria-label="Close">✕</button>${n>1?`<button class="lbn l" data-a="lbp" aria-label="Previous">‹</button><button class="lbn r" data-a="lbn" aria-label="Next">›</button><div class="lbt">${Gl.k+1} / ${n}</div>`:''}<img alt="" src="${Gl.l[Gl.k]}">`;l.hidden=false}
+const lbs=d=>{if(Gl){Gl.k=(Gl.k+d+Gl.l.length)%Gl.l.length;lb()}},lbx=()=>{Gl=null;$('#lb').hidden=true};
+async function pickPoster(i){const ow=ownp(i),acts=`<button class="bt pr" data-a="pho" data-id="${i.id}">Take or choose a photo</button>${ow?`<button class="bt" data-a="crop" data-id="${i.id}">Adjust the crop</button><button class="bt" data-a="unown" data-id="${i.id}">Use the original picture</button>`:''}`;
+sheet(`${bk('Poster')}${acts}<div class="m">Loading other pictures…</div>`);let L=[];
 try{if(i.t=='g'){const d=await loadDet(i);L=[i.poster,...((d&&d.shots)||[])].filter(Boolean)}
 else if(navigator.onLine&&i.tmdb&&S.tmdb){const r=await T(`/${i.t=='s'?'tv':'movie'}/${i.tmdb}/images`,'&include_image_language=en,nl,null');L=(r.posters||[]).slice(0,30).map(p=>p.file_path)}}catch{}
-L=[...new Set(L)];Pp={i,L};
-sheet(`${bk('Pick a poster')}${L.length?`<div class="pg3">${L.map((p,k)=>`<div data-a="setp" data-k="${k}">${im(p)}</div>`).join('')}</div>`:'<div class="m">No other pictures available right now.</div>'}`)}
+L=[...new Set(L)].filter(p=>!p.startsWith('own:'));Pp={i,L};
+sheet(`${bk('Poster')}${acts}${L.length?`<div class="lb">Other pictures</div><div class="pg3">${L.map((p,k)=>`<div data-a="setp" data-k="${k}">${im(p)}</div>`).join('')}</div>`:'<div class="m">No other pictures available right now.</div>'}`)}
 function stats(){menu(false);const live=D.items.filter(i=>!i.del),mv=live.filter(i=>!i.t),sr=live.filter(i=>i.t=='s'),gm=live.filter(i=>i.t=='g');
 const cnt=(a,f)=>a.reduce((n,i)=>n+i.copies.filter(c=>c.f==f).length,0),row=(l,n)=>`<div class="sm"><span>${esc(l)}</span><b>${n}</b></div>`,sec=(t,r)=>`<div><div class="lb">${t}</div><div class="col">${r}</div></div>`;
 const mc=mv.reduce((n,i)=>n+i.copies.length,0),gc=gm.reduce((n,i)=>n+i.copies.length,0),ss=sr.map(stat),eps=ss.reduce((n,x)=>n+x.c,0),done=ss.filter(x=>x.t&&x.c>=x.t).length,pcs=sr.reduce((n,i)=>n+(i.parts||[]).filter(p=>p.k=='t').length,0);
@@ -254,13 +289,19 @@ function pvu(){const l=($('#pl').value||'?').toUpperCase(),p=$('#pvx');p.textCon
 function touch(i){i.u=Date.now();keep();close();render();sync(1)}
 function hap(){if(!S.hp)return;try{navigator.vibrate&&navigator.vibrate(8)}catch{}try{const l=document.createElement('label');l.style.cssText='position:fixed;left:0;top:0;width:40px;height:40px;opacity:.01;pointer-events:none';l.innerHTML='<input type="checkbox" switch>';document.body.append(l);l.click();setTimeout(()=>l.remove(),80)}catch{}}
 document.addEventListener('click',e=>{if(e.target.closest('button,[data-a]'))hap()},true);
-document.addEventListener('input',e=>{const id=e.target.id;if(id=='aq'||id=='ay'){clearTimeout(st);if(id=='aq')$('#ax').hidden=!e.target.value;st=setTimeout(()=>find($('#aq').value),400)}
+document.addEventListener('input',e=>{const id=e.target.id;if(id=='cz'){Ck.z=+e.target.value;crender()}
+if(id=='aq'||id=='ay'){clearTimeout(st);if(id=='aq')$('#ax').hidden=!e.target.value;st=setTimeout(()=>find($('#aq').value),400)}
 if(id=='pl'){e.target.value=e.target.value.toUpperCase();pvu()}
 if(id=='ra'||id=='rb'){const a=+$('#ra').value,b=+$('#rb').value,p=$('#rp'),own=stat(Cur.i).own;if(a>0&&b>=a){let d=0;for(let n=a;n<=b;n++)if(own.has(n))d++;p.textContent='Adds '+(b-a+1-d)+' new episodes'+(d?' ('+d+' already owned)':'')}else p.textContent='Type the first and last episode'}});
 document.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('cf')){const i=find1(t.dataset.id);i.copies[t.dataset.k][t.dataset.fld]=t.value.trim();i.u=Date.now();keep();render();sync(1)}
 if(t.id=='tt'){const i=find1(t.dataset.id),v=+t.value;if(v>0){i.seasons=[{n:1,c:v}];i.u=Date.now();keep();openSeries(i);render();sync(1)}}});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,d=t.dataset;
-if(a=='menu')mt();else if(a=='close')close();else if(a=='settings')settings();else if(a=='credits')credits();else if(a=='missing')missing();else if(a=='qclear'){Q='';$('#q').value='';$('#qx').hidden=true;render()}else if(a=='aclear'){$('#aq').value='';$('#ay').value='';$('#ax').hidden=true;$('#ar').innerHTML='';R=[];$('#aq').focus()}else if(a=='more2'){Pg++;await find($('#aq').value,1)}else if(a=='lbx')$('#lb').hidden=true;else if(a=='zoom'){if(d.u){$('#lb').innerHTML=`<img alt="" src="${d.u}">`;$('#lb').hidden=false}}else if(a=='chgp')pickPoster(find1(d.id));else if(a=='setp'){const i=Pp.i;i.poster=Pp.L[+d.k];i.u=Date.now();cover(i.poster);keep();render();sched();openAny(i)}else if(a=='stats')stats();else if(a=='plats')platforms();else if(a=='sync'){menu(false);sync()}
+if(a=='menu')mt();else if(a=='close')close();else if(a=='settings')settings();else if(a=='credits')credits();else if(a=='missing')missing();else if(a=='qclear'){Q='';$('#q').value='';$('#qx').hidden=true;render()}else if(a=='aclear'){$('#aq').value='';$('#ay').value='';$('#ax').hidden=true;$('#ar').innerHTML='';R=[];$('#aq').focus()}else if(a=='more2'){Pg++;await find($('#aq').value,1)}else if(a=='lbx')lbx();else if(a=='lbp')lbs(-1);else if(a=='lbn')lbs(1);
+else if(a=='zoom'){if(d.u){const g=t.closest('.shots'),all=g?[...g.querySelectorAll('[data-u]')]:[];Gl=g?{l:all.map(x=>x.dataset.u),k:all.indexOf(t)}:{l:[d.u],k:0};lb()}}
+else if(a=='pho'){Ph=find1(d.id);$('#pf').value='';$('#pf').click()}
+else if(a=='crop')cropSheet(find1(d.id));
+else if(a=='csave'){const i=Ck.i;i.pc=[Ck.cx,Ck.cy,Ck.z,Ck.iw,Ck.ih];i.u=Date.now();keep();render();sched();openAny(i)}
+else if(a=='unown'){const i=find1(d.id);i.poster=i.op||null;delete i.op;delete i.pc;i.u=Date.now();qdel(i.id);keep();render();sched();openAny(i)}else if(a=='chgp')pickPoster(find1(d.id));else if(a=='setp'){const i=Pp.i;if(ownp(i)){qdel(i.id);delete i.pc;delete i.op}i.poster=Pp.L[+d.k];i.u=Date.now();cover(i.poster);keep();render();sched();openAny(i)}else if(a=='stats')stats();else if(a=='plats')platforms();else if(a=='sync'){menu(false);sync()}
 else if(a=='tab'){S.tab=d.t;F='All';Q='';$('#q').value='';$('#qx').hidden=true;keep();menu(false);render()}
 else if(a=='add')addSheet();else if(a=='chip'){F=d.f;render()}else if(a=='view'){S.view=S.view=='list'?'grid':'list';keep();render()}
 else if(a=='rand'){const l=D.items.filter(i=>!i.del);if(l.length)openAny(l[Math.floor(Math.random()*l.length)])}
@@ -285,8 +326,8 @@ Cur={title,year:prompt('Year (optional)')||'',tmdb:null,poster:null,f:S.lf,eds:[
 else if(a=='more'){const i=find1(d.id),g=i.t=='g';Cur={t:i.t,title:i.title,year:i.year,item:i,f:g?S.gp:S.lf,eds:[],rg:g?(S.qgr||''):(S.qr||''),cm:'',cn:''};copyForm()}
 else if(a=='fmt'){Cur.f=d.f;if(Cur.t=='g')S.gp=d.f;else S.lf=d.f;keep();document.querySelectorAll('[data-a=fmt]').forEach(b=>b.classList.toggle('on',b==t))}
 else if(a=='savecopy'){const g=Cur.t=='g',copy={f:Cur.f,e:[...Cur.eds,($('#ed').value||'').trim()].filter(Boolean).join(', '),r:Cur.rg||''};if(g){copy.cm=Cur.cm||'';copy.cn=Cur.cn||''}const it=await addCopy(copy);if(!it)return;close();setTimeout(()=>{N=null;render()},5000)}
-else if(a=='rmc'){const i=find1(d.id);if(i.copies.length==1){if(!confirm('This is the only copy, so the title will be deleted. Continue?'))return;i.del=1}else i.copies.splice(d.k,1);touch(i)}
-else if(a=='del'){if(!confirm('Delete this title and everything on it?'))return;const i=find1(d.id);i.del=1;touch(i)}
+else if(a=='rmc'){const i=find1(d.id);if(i.copies.length==1){if(!confirm('This is the only copy, so the title will be deleted. Continue?'))return;if(ownp(i))qdel(i.id);i.del=1}else i.copies.splice(d.k,1);touch(i)}
+else if(a=='del'){if(!confirm('Delete this title and everything on it?'))return;const i=find1(d.id);if(ownp(i))qdel(i.id);i.del=1;touch(i)}
 else if(a=='sort'){const k=['az','new','yd','yu'];S.sort=k[(k.indexOf(S.sort||'az')+1)%4];keep();render()}
 else if(a=='gp'){S.gp=d.f;keep();document.querySelectorAll('[data-a=gp]').forEach(b=>b.classList.toggle('on',b==t))}
 else if(a=='qr'||a=='qgr'||a=='qcm'){S[a]=S[a]==d.v?'':d.v;keep();document.querySelectorAll(`[data-a=${a}]`).forEach(b=>b.classList.toggle('on',b.dataset.v==S[a]))}
@@ -327,6 +368,15 @@ const i=Tp.i;i.parts.push({k:'t',f:Tp.f,name:Tp.name.trim(),eps:[...Tp.sel].map(
 let tx=0,ty=0,sw=0;const ap=$('#app');
 ap.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;sw=e.target.closest('input,#chips')?0:1},{passive:true});
 ap.addEventListener('touchend',e=>{if(!sw||!$('#sheet').hidden)return;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;const o=document.body.classList.contains('open');if(dx>0&&!o)menu(true);else if(dx<0&&o)menu(false)},{passive:true});
+$('#pf').onchange=e=>{const f=e.target.files[0];if(f)addPhoto(f)};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#cf');if(!b||!Ck||!Ck.iw)return;b.setPointerCapture(e.pointerId);Ck.d={x:e.clientX,y:e.clientY,cx:Ck.cx,cy:Ck.cy}});
+document.addEventListener('pointermove',e=>{if(!Ck||!Ck.d)return;const b=$('#cf');if(!b)return;const fa=110/196,w1=Math.min(Ck.iw,Ck.ih*fa),w=w1/Ck.z,h=w1/fa/Ck.z,dx=e.clientX-Ck.d.x,dy=e.clientY-Ck.d.y;
+Ck.cx=Math.min(1,Math.max(0,Ck.d.cx-dx/b.clientWidth*(w/Ck.iw)));Ck.cy=Math.min(1,Math.max(0,Ck.d.cy-dy/b.clientHeight*(h/Ck.ih)));crender()});
+document.addEventListener('pointerup',()=>{if(Ck)Ck.d=null});
+document.addEventListener('click',e=>{if(e.target.id=='lb')lbx()});
+addEventListener('keydown',e=>{if($('#lb').hidden)return;if(e.key=='ArrowLeft')lbs(-1);else if(e.key=='ArrowRight')lbs(1);else if(e.key=='Escape')lbx()});
+let lx=0,ly=0;const lbe=$('#lb');lbe.addEventListener('touchstart',e=>{lx=e.touches[0].clientX;ly=e.touches[0].clientY},{passive:true});
+lbe.addEventListener('touchend',e=>{if(!Gl||Gl.l.length<2)return;const dx=e.changedTouches[0].clientX-lx,dy=e.changedTouches[0].clientY-ly;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)lbs(dx<0?1:-1)},{passive:true});
 const sh=$('#sheet');let sx=0,sy=0,sk=0;
 sh.addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;sk=e.target.closest('input')?0:1},{passive:true});
 sh.addEventListener('touchend',e=>{if(!sk)return;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;if(dx>70&&dx>Math.abs(dy)*2){const b=sh.querySelector('.bk');if(b)b.click()}},{passive:true});
